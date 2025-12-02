@@ -1,0 +1,4 @@
+[{"file": "Lean4Kitty/Graphics/terminal_size.c",
+  "directory": "/home/luca/Dokumente/dev/krimskrams/lean4-kitty",
+  "command":
+  "cc -c -o .lake/build/lib/terminal_size.o Lean4Kitty/Graphics/terminal_size.c -I/home/luca/.elan/toolchains/leanprover--lean4---v4.25.2/include -fPIC"}]

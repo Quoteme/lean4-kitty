@@ -23,3 +23,19 @@ extern_lib libterminal_size pkg := do
   let name := nameToStaticLib "terminal_size"
   let terminal_size_o ← fetch <| pkg.target ``terminal_size.o
   buildStaticLib (pkg.staticLibDir / name) #[terminal_size_o]
+
+script compdb do
+  let leancInclude ← getLeanIncludeDir
+  let projectDir ← IO.currentDir
+  
+  let entry := Lean.Json.mkObj [
+    ("directory", Lean.Json.str projectDir.toString),
+    ("command", Lean.Json.str s!"cc -c -o .lake/build/lib/terminal_size.o Lean4Kitty/Graphics/terminal_size.c -I{leancInclude} -fPIC"),
+    ("file", Lean.Json.str "Lean4Kitty/Graphics/terminal_size.c")
+  ]
+  
+  let json := Lean.Json.arr #[entry]
+  let jsonStr := Lean.Json.pretty json
+  
+  IO.FS.writeFile "compile_commands.json" jsonStr
+  return 0
