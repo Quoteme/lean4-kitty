@@ -1,0 +1,25 @@
+import Lake
+open Lake DSL
+
+package «lean4-kitty» where
+  version := v!"0.1.0"
+
+@[default_target]
+lean_lib «Lean4Kitty»
+
+@[default_target]
+lean_exe «lean4-kitty» where
+  root := `Main
+  moreLinkArgs := #["-lterminal_size", "-L.lake/build/lib"]
+
+target terminal_size.o pkg : System.FilePath := do
+  let oFile := pkg.buildDir / "lib" / "terminal_size.o"
+  let srcPath := pkg.dir / "Lean4Kitty" / "Graphics" / "terminal_size.c"
+  let srcJob ← inputTextFile srcPath
+  let flags := #["-I", (← getLeanIncludeDir).toString, "-fPIC"]
+  buildO oFile srcJob flags
+
+extern_lib libterminal_size pkg := do
+  let name := nameToStaticLib "terminal_size"
+  let terminal_size_o ← fetch <| pkg.target ``terminal_size.o
+  buildStaticLib (pkg.staticLibDir / name) #[terminal_size_o]
