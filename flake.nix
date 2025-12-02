@@ -10,7 +10,8 @@
     flake-utils.lib.eachDefaultSystem (system:
       let pkgs = nixpkgs.legacyPackages.${system};
       in {
-        devShells.default =
-          pkgs.mkShell { buildInputs = with pkgs; [ clang-tools elan bear ]; };
+        devShells.default = pkgs.mkShell {
+          buildInputs = with pkgs; [ clang-tools elan bear zlib ];
+        };
       });
 }

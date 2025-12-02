@@ -2,6 +2,7 @@
 #include <sys/ioctl.h>
 #include <lean/lean.h>
 #include <unistd.h>
+#include <zlib.h>
 
 // Return the TIOCGWINSZ constant
 uint32_t lean_get_tiocgwinsz(b_lean_obj_arg unit) {

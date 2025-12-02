@@ -10,7 +10,7 @@ lean_lib «Lean4Kitty»
 @[default_target]
 lean_exe «lean4-kitty» where
   root := `Main
-  moreLinkArgs := #["-lterminal_size", "-L.lake/build/lib"]
+  moreLinkArgs := #["-lterminal_size", "-lz", "-L.lake/build/lib"]  -- Added -lz here
 
 target terminal_size.o pkg : System.FilePath := do
   let oFile := pkg.buildDir / "lib" / "terminal_size.o"
