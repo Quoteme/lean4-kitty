@@ -4,6 +4,8 @@ open Lake DSL
 package «lean4-kitty» where
   version := v!"0.1.0"
 
+require batteries from git "https://github.com/leanprover-community/batteries" @ "main"
+
 @[default_target]
 lean_lib «Lean4Kitty»
 
