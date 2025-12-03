@@ -1,6 +1,7 @@
 -- Kitty Graphics Protocol Implementation for Lean 4
 import Lean4Kitty.Utils.KeyCodes
 import Batteries.Data.List.Basic
+import Base64Lean
 
 -- Existing structures
 structure WinSize where
@@ -45,13 +46,8 @@ opaque getTerminalSize : Unit → IO WinSize
 def testSupport := do
   IO.println s!"{ESC}_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA{ESC}\\{ESC}[c"
 
-def displayPNGImage (filePath : System.FilePath) : IO Unit :=
-  IO.println s!"{ESC}_Gf=100,t=f,a=T;%s{ESC}\\\\"
+def displayPNGImage (filePath : System.FilePath) : IO Unit := do
+  let absoluePath ← IO.FS.realPath filePath
+  let encoded := encode absoluePath.toString.toUTF8
+  IO.println s!"{ESC}_Gf=100,t=f,a=T;{encoded}{ESC}\\"
 
-/-- Encode a string to base64 format -/
-@[extern "lean_base64_encode"]
-opaque encode : String → String
-
-/-- Decode a base64 string. Returns None if decoding fails. -/
-@[extern "lean_base64_decode"]
-opaque decode : String → Option String
