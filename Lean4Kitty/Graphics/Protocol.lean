@@ -47,3 +47,11 @@ def testSupport := do
 
 def displayPNGImage (filePath : System.FilePath) : IO Unit :=
   IO.println s!"{ESC}_Gf=100,t=f,a=T;%s{ESC}\\\\"
+
+/-- Encode a string to base64 format -/
+@[extern "lean_base64_encode"]
+opaque encode : String → String
+
+/-- Decode a base64 string. Returns None if decoding fails. -/
+@[extern "lean_base64_decode"]
+opaque decode : String → Option String

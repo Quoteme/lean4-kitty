@@ -1,6 +1,5 @@
 import Lean4Kitty
 import Lean4Kitty.Graphics.Protocol
-import Lean4Kitty.Utils.Base64
 
 def p : Protocol := {
     (default : Protocol)
@@ -15,8 +14,6 @@ def main : IO Unit := do
   IO.print $ p.wrap s!"Hello World!"
   for _ in [1:5] do
     IO.println ""
-  let encoded := Lean4Kitty.Base64.encode "Hello!"
-  IO.println encoded
-  testSupport
+  IO.println $ encode "test"
   /- displayPNGImage ("assets/screenshot.png" : System.FilePath) -/
 
