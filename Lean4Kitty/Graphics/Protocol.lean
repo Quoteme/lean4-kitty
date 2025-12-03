@@ -24,10 +24,19 @@ structure ImageData where
 
 -- Format for image transmission
 inductive ImageFormat where
-  | png : ImageFormat        -- format=100
-  | rgb : ImageFormat        -- format=24
-  | rgba : ImageFormat       -- format=32
+  | png : ImageFormat
+  | rgb : ImageFormat
+  | rgba : ImageFormat
   deriving Repr
+
+instance : Coe ImageFormat Nat where
+  coe
+    | .png => 100
+    | .rgb => 24
+    | .rgba => 32
+
+instance : Inhabited ImageFormat where
+  default := .png
 
 inductive TransmissionMedium where
   | direct : TransmissionMedium 
@@ -49,5 +58,15 @@ def testSupport := do
 def displayPNGImage (filePath : System.FilePath) : IO Unit := do
   let absoluePath ← IO.FS.realPath filePath
   let encoded := encode absoluePath.toString.toUTF8
-  IO.println s!"{ESC}_Gf=100,t=f,a=T;{encoded}{ESC}\\"
-
+  -- each character in a base64 encoding represents 6 bits
+  -- we may not send more than 4096 bytes at a time
+  let mut chunks := List.toChunks (4096/6) encoded.toList
+  /- for chunk in chunks do -/
+  /-   let encoded := String.mk chunk -/
+  /-   IO.println s!"{ESC}_Gf=100,t=f,a=T,m=1;{encoded}{ESC}\\" -/
+  /- IO.println s!"{ESC}_Gf=100,t=f,a=T,m=0;{ESC}\\" -/
+  while not chunks.isEmpty do
+    let chunk := String.ofList chunks.head!
+    let m := if chunks.length == 1 then 0 else 1
+    IO.println s!"{ESC}_Gf=100,t=f,a=T,m={m};{chunk}{ESC}\\"
+    chunks := chunks.tail!
