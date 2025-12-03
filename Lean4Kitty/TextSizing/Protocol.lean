@@ -1,4 +1,5 @@
 import Lean4Kitty.TextSizing.Alignment
+import Lean4Kitty.Utils.KeyCodes
 
 structure Protocol where
   size : { n : Nat // 0 < n ∧ n ≤ 7 }
@@ -22,11 +23,8 @@ instance : Inhabited Protocol where
   }
 
 
-private def Protocol._escape : String := ⟨ [0x1B].toByteArray,  by decide ⟩
-private def Protocol._bell   : String := ⟨ [0x07].toByteArray, by decide ⟩
-
 def Protocol.prefix (p : Protocol) : String 
-  := _escape ++ "]66;"
+  := ESC ++ "]66;"
   ++ s!"s={p.size}:"
   ++ s!"w={p.width}:"
   ++ s!"n={p.numerator}:"
@@ -34,7 +32,7 @@ def Protocol.prefix (p : Protocol) : String
   ++ s!"v={(p.vertical : Nat)}:"
   ++ s!"h={(p.horizontal : Nat)};"
 
-def Protocol.postfix (p : Protocol) : String := _bell
+def Protocol.postfix (p : Protocol) : String := BELL
 
 def Protocol.wrap (p: Protocol) (s: String) : String :=
   p.prefix ++ s ++ p.postfix

@@ -11,7 +11,7 @@
       let pkgs = nixpkgs.legacyPackages.${system};
       in {
         devShells.default = pkgs.mkShell {
-          buildInputs = with pkgs; [ clang-tools elan bear zlib ];
+          buildInputs = with pkgs; [ clang-tools elan bear zlib openssl ];
         };
       });
 }
