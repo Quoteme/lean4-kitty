@@ -7,12 +7,12 @@ def alphabet : String := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01
 def encodeChar (n : Nat) : Char :=
   alphabet.get! ⟨n % 64⟩
 
-def encode (bytes : Array UInt8) : String :=
+def encode (bytes : ByteArray) : String :=
   let rec go (i : Nat) (acc : String) : String :=
     if h : i + 2 < bytes.size then
-      let b1 := bytes[i]
-      let b2 := bytes[i+1]
-      let b3 := bytes[i+2]
+      let b1 := bytes[i]!
+      let b2 := bytes[i+1]!
+      let b3 := bytes[i+2]!
       let n := (b1.toNat <<< 16) ||| (b2.toNat <<< 8) ||| b3.toNat
       let c1 := encodeChar (n >>> 18)
       let c2 := encodeChar ((n >>> 12) &&& 0x3f)
@@ -47,9 +47,9 @@ def decodeChar (c : Char) : Option Nat :=
   else if c = '/' then some 63
   else none
 
-def decode (s : String) : Option (Array UInt8) :=
+def decode (s : String) : Option ByteArray :=
   let chars := s.toList.filter (· ≠ '=')
-  let rec go (cs : List Char) (acc : Array UInt8) : Option (Array UInt8) :=
+  let rec go (cs : List Char) (acc : ByteArray) : Option ByteArray :=
     match cs with
     | [] => some acc
     | c1 :: c2 :: c3 :: c4 :: rest =>
@@ -77,11 +77,10 @@ def decode (s : String) : Option (Array UInt8) :=
         some (acc.push b1)
       | _, _ => none
     | _ => none
-  go chars #[]
+  go chars ByteArray.empty
 
 end Base64
 
 -- Example usage
-#eval "Hello, World!".toUTF8.toList
-#eval Base64.encode $ "Hello, World!".toUTF8.toList.toArray
+#eval Base64.encode "Hello, World!".toUTF8
 #eval Base64.decode "SGVsbG8sIFdvcmxkIQ==" |>.map String.fromUTF8!
